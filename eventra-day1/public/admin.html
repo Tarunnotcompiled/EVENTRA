@@ -6,18 +6,18 @@
 <title>Eventra Admin</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bordo:#6C151E;--bordo-h:#561018;--green:#0F3D3A;--green-h:#16524e;--cream:#F5DABF;--bg:#FBF8F4;--card:#fff;--ink:#1d2b2a;--muted:#6b7270;--line:#eadfd2;--ok:#0F3D3A;--r:18px;--sh:0 8px 28px rgba(15,61,58,.07)}
+:root{--bordo:#4F46E5;--bordo-h:#4338CA;--green:#3730A3;--green-h:#312E81;--cream:#EEF2FF;--bg:#F8F8FA;--card:#fff;--ink:#111827;--muted:#6B7280;--line:#E5E7EB;--ok:#4F46E5;--r:18px;--sh:0 8px 28px rgba(17,24,39,.05)}
 *{box-sizing:border-box}
 body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
-h1,h2,h3,.brand b{font-family:"Playfair Display",Georgia,serif;color:var(--green);margin:0}
+h1,h2,h3,.brand b{font-family:"Playfair Display",Georgia,serif;color:var(--ink);margin:0}
 .ic{width:18px;height:18px;flex:none}
 .app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
-.side{background:var(--green);color:var(--cream);padding:26px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:26px}
-.brand{padding:0 10px}.brand b{color:var(--cream);font-size:1.6rem}.brand span{display:block;font-size:.8rem;opacity:.7}
+.side{background:#fff;color:var(--ink);border-right:1px solid var(--line);padding:26px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:26px}
+.brand{padding:0 10px}.brand b{color:var(--ink);font-size:1.6rem}.brand span{display:block;font-size:.8rem;color:var(--muted)}
 nav{display:flex;flex-direction:column;gap:4px}
-nav button{display:flex;gap:12px;align-items:center;border:0;background:none;color:var(--cream);opacity:.78;font:inherit;font-weight:500;padding:11px 14px;border-radius:12px;cursor:pointer;border-left:3px solid transparent;transition:.2s}
-nav button:hover{background:rgba(245,218,191,.1);opacity:1}
-nav button.on{background:rgba(245,218,191,.14);opacity:1;border-left-color:var(--bordo);box-shadow:inset 3px 0 0 var(--cream)}
+nav button{display:flex;gap:12px;align-items:center;border:0;background:none;color:#4B5563;font:inherit;font-weight:500;padding:11px 14px;border-radius:12px;cursor:pointer;border-left:3px solid transparent;transition:.2s}
+nav button:hover{background:#F3F4F6;color:var(--ink)}
+nav button.on{background:var(--cream);color:var(--bordo);font-weight:600;border-left-color:var(--bordo)}
 main{padding:34px clamp(16px,4vw,44px) 60px;min-width:0}
 .top h1{font-size:2rem}.top p{margin:4px 0 22px;color:var(--muted)}
 .page{animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateY(8px)}}
@@ -38,8 +38,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--bordo);outline-offs
 .stat{display:flex;gap:14px;align-items:center;margin:0}
 .stat i{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-style:normal}
 .stat b{font-size:1.7rem;font-family:"Playfair Display",serif;color:var(--green);display:block;line-height:1.1}.stat span{color:var(--muted);font-size:.85rem}
-.welcome{background:linear-gradient(120deg,var(--green),#17504b);color:var(--cream);border:0;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
-.welcome h2{color:var(--cream);font-size:1.6rem}.welcome p{margin:4px 0 0;opacity:.8}
+.welcome{background:linear-gradient(120deg,#4F46E5,#6D28D9);color:#fff;border:0;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+.welcome h2{color:#fff;font-size:1.6rem}.welcome p{margin:4px 0 0;opacity:.9}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}.two .card{margin:0}
 .sched{display:flex;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.sched:last-child{border:0}
 .date{background:var(--cream);color:var(--bordo);border-radius:12px;width:52px;text-align:center;padding:6px 0;font-weight:700;line-height:1.1;flex:none}.date small{display:block;font-weight:500;font-size:.7rem}
@@ -53,7 +53,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--bordo);outline-offs
 .evb{padding:16px 18px 18px}.evb h3{font-size:1.1rem;margin-bottom:8px}
 .meta{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:.85rem;margin-bottom:4px}
 .pill{padding:3px 11px;border-radius:99px;font-size:.75rem;font-weight:600;display:inline-block;white-space:nowrap}
-.gr{background:#dcebe8;color:var(--green)}.bd{background:#f3d9dc;color:var(--bordo)}.cr{background:var(--cream);color:var(--bordo)}.mu{background:#ece8e3;color:#6b7270}
+.gr{background:#DCFCE7;color:#166534}.bd{background:#FEE2E2;color:#991B1B}.cr{background:var(--cream);color:var(--bordo)}.mu{background:#F3F4F6;color:#6B7280}
 .act{display:flex;gap:8px;margin-top:14px}
 .tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.92rem}
 th{text-align:left;color:var(--muted);font-weight:600;font-size:.8rem;padding:10px;border-bottom:1.5px solid var(--line);white-space:nowrap}
@@ -157,7 +157,7 @@ dashboard:{t:'Welcome back',s:"Here's what's happening across your events.",head
  const stat=(n,l,i,bg,c)=>`<div class="card stat">${icoBox(i,bg,c)}<div><b>${n}</b><span>${l}</span></div></div>`;
  const perf=S.events.map(e=>`<div class="perf"><p><b>${esc(e.name)}</b><span>${e.registered}/${e.cap}</span></p><div class="bar"><i style="width:${pct(e.registered,e.cap)}%"></i></div><div class="bar b"><i style="width:${pct(presentOf(e.id),e.registered)}%"></i></div></div>`).join('');
  return `<div class="card welcome"><div><h2>Your events at a glance</h2><p>${up.length} upcoming, ${S.regs.length} bookings so far.</p></div><div class="tools" style="margin:0"><button class="btn s" data-a="new-event">${ico('plus')}Create event</button><button class="btn s" data-a="new-booking">${ico('tix')}New booking</button><button class="btn s" data-go="bookings">${ico('check')}Mark attendance</button><a class="btn s" href="#" data-dl="/api/reports/export/events.csv">${ico('dl')}Export report</a></div></div>
- <div class="stats">${stat(S.events.length,'Total events','cal','#f3d9dc','#6C151E')}${stat(up.length,'Upcoming events','pin','#dcebe8','#0F3D3A')}${stat(S.regs.length,'Total bookings','tix','#F5DABF','#6C151E')}${stat(pct(pres,S.regs.length)+'%','Attendance rate','pct','#dcebe8','#0F3D3A')}</div>
+ <div class="stats">${stat(S.events.length,'Total events','cal','#EEF2FF','#4F46E5')}${stat(up.length,'Upcoming events','pin','#F3E8FF','#6D28D9')}${stat(S.regs.length,'Total bookings','tix','#EEF2FF','#4F46E5')}${stat(pct(pres,S.regs.length)+'%','Attendance rate','pct','#DCFCE7','#166534')}</div>
  ${extra()}<div class="two"><div class="card"><h3>Upcoming schedule</h3>${up.slice(0,5).map(e=>{const d=new Date(e.date+'T00:00');return `<div class="sched"><div class="date">${d.getDate()}<small>${d.toLocaleString('en',{month:'short'})}</small></div><div style="flex:1;min-width:0"><b>${esc(e.name)}</b><span class="sub">${esc(e.venue)}</span></div><span class="pill ${cap(e)?'bd':'gr'}">${cap(e)?'Sold out':(e.cap-e.registered)+' left'}</span></div>`}).join('')||empty('cal','Nothing scheduled','Create an event to see it here.')}</div>
  <div class="card"><h3>Event performance</h3><div class="legend"><u style="background:var(--green)"></u>Seats filled<u style="background:var(--bordo)"></u>Attended</div>${perf||empty('chart','No data yet','Performance appears once events have bookings.')}</div></div>`}},
 events:{t:'Events',s:'Create, edit and track every event.',head:()=>{const f=S.f,cats=[...new Set(S.events.map(e=>e.category).filter(Boolean))];
@@ -166,12 +166,12 @@ events:{t:'Events',s:'Create, edit and track every event.',head:()=>{const f=S.f
  let l=S.events.filter(e=>(!q||(e.name+e.venue).toLowerCase().includes(q))&&(!f.evCat||e.category===f.evCat)&&(!f.evSt||status(e)[0]===f.evSt));
  l.sort((a,b)=>f.evSort==='name'?a.name.localeCompare(b.name):f.evSort==='fill'?pct(b.registered,b.cap)-pct(a.registered,a.cap):a.date.localeCompare(b.date));
  if(!l.length)return empty('cal',S.events.length?'No events match':'No events yet',S.events.length?'Try clearing your search or filters.':'Create your first event to get started.');
- const bg=['linear-gradient(135deg,#6C151E,#0F3D3A)','linear-gradient(135deg,#0F3D3A,#6C151E)','linear-gradient(135deg,#8a3a40,#F5DABF)','linear-gradient(135deg,#0F3D3A,#4d7f7a)'];
+ const bg=['linear-gradient(135deg,#4F46E5,#7C3AED)','linear-gradient(135deg,#3730A3,#6366F1)','linear-gradient(135deg,#6D28D9,#A78BFA)','linear-gradient(135deg,#4338CA,#818CF8)'];
  return `<div class="grid">${l.map(e=>{const[s,c]=status(e),h=[...(e.category||e.name)].reduce((a,x)=>a+x.charCodeAt(0),0);
  return `<article class="card ev"><div class="cover" style="background:${bg[h%4]}">${esc((e.category||e.name).slice(0,2))}<span class="pill ${c}">${s}</span></div><div class="evb"><h3>${esc(e.name)}</h3><div class="meta">${ico('cal')}${fmt(e.date)}</div><div class="meta">${ico('pin')}${esc(e.venue)}</div>${e.category?`<span class="pill cr" style="margin:6px 0">${esc(e.category)}</span>`:''}<div class="bar" style="margin-top:10px"><i style="width:${pct(e.registered,e.cap)}%"></i></div><div class="meta">${e.registered} of ${e.cap} booked, ${Math.max(e.cap-e.registered,0)} left</div><div class="act"><button class="btn sm s" data-a="edit-event" data-id="${esc(e.id)}">${ico('edit')}Edit</button><button class="btn sm" data-a="del-event" data-id="${esc(e.id)}">${ico('trash')}Delete</button></div></div></article>`}).join('')}</div>`}},
 bookings:{t:'Bookings',s:'Every registration, with attendance in one place.',head:()=>{const f=S.f;
  return `<div class="tools"><input class="srch" id="bkQ" placeholder="Search by name, email or booking ID" value="${esc(f.bkQ)}" aria-label="Search bookings">${sel('bkEv',evOpts(true),f.bkEv)}${sel('bkSt',[['','Any status'],['present','Present'],['absent','Absent']],f.bkSt)}<button class="btn" data-a="new-booking">${ico('plus')}New booking</button></div>
- <div class="tools"><button class="btn s sm" data-a="markall" data-v="1" ${f.bkEv?'':'disabled'}>Mark all present</button><button class="btn s sm" data-a="markall" data-v="0" ${f.bkEv?'':'disabled'}>Mark all absent</button><span class="sub">${f.bkEv?'Applies to the selected event.':'Choose an event to mark everyone at once.'}</span><span class="sp"></span><a class="btn g sm" href="#" data-dl="/api/reports/export/registrations.csv${f.bkEv?'?eventId='+encodeURIComponent(f.bkEv):''}">${ico('dl')}Export CSV</a></div>`},body(){
+ <div class="tools"><button class="btn g sm" data-a="scan-qr">Scan QR</button><button class="btn s sm" data-a="markall" data-v="1" ${f.bkEv?'':'disabled'}>Mark all present</button><button class="btn s sm" data-a="markall" data-v="0" ${f.bkEv?'':'disabled'}>Mark all absent</button><span class="sub">${f.bkEv?'Applies to the selected event.':'Choose an event to mark everyone at once.'}</span><span class="sp"></span><a class="btn g sm" href="#" data-dl="/api/reports/export/registrations.csv${f.bkEv?'?eventId='+encodeURIComponent(f.bkEv):''}">${ico('dl')}Export CSV</a></div>`},body(){
  const f=S.f,q=f.bkQ.toLowerCase(),em=evMap();
  const l=S.regs.filter(r=>(!f.bkEv||r.eventId===f.bkEv)&&(!f.bkSt||(f.bkSt==='present')===r.present)&&(!q||(r.name+r.email+r.id.slice(0,8)).toLowerCase().includes(q)));
  if(!l.length)return `<div class="card">${empty('tix',S.regs.length?'No bookings match':'No bookings yet',S.regs.length?'Try a different search or filter.':'Add a booking to see it here.')}</div>`;
@@ -223,6 +223,7 @@ document.addEventListener('click',safe(async e=>{
  else if(a==='toggle'){await api('/api/attendance/'+id,'PATCH',{});if(dlg.open)close();toast('Attendance updated');await reload()}
  else if(a==='cancel')confirmDlg('This booking will be cancelled and the seat freed up.',async()=>{await api('/api/registrations/'+id,'DELETE');toast('Booking cancelled');await reload()});
  else if(a==='markall'){await api(`/api/attendance/event/${S.f.bkEv}/mark-all`,'POST',{present:b.dataset.v==='1'});toast('Attendance updated');await reload()}
+ else if(a==='scan-qr'){open(`<h3>Scan QR Pass</h3><form class="f" data-form="scan" novalidate><label class="w">Event<select name="eventId">${evOpts(true).map(([v,l])=>`<option value="${esc(v)}"${v===S.f.bkEv?' selected':''}>${esc(l)}</option>`).join('')}</select></label><label class="w">QR Token<input name="token" required placeholder="Paste or scan QR code token" data-msg="Enter the QR token."><small class="fe"></small></label><div class="w ferr"></div><div class="w dact"><button type="button" class="btn s" data-a="close">Cancel</button><button class="btn g">Mark present</button></div></form>`)}
 }));
 document.addEventListener('input',e=>{const k=e.target.id;if(['evQ','bkQ','cuQ','odQ'].includes(k)){S.f[k]=e.target.value;drawBody()}});
 document.addEventListener('change',e=>{const k=e.target.id;if(['evCat','evSt','evSort','bkEv','bkSt','odSt'].includes(k)){S.f[k]=e.target.value;['bkEv'].includes(k)?render():drawBody()}});
@@ -231,6 +232,7 @@ dlg.addEventListener('submit',safe(async e=>{e.preventDefault();const f=e.target
  if(!ok)return;const data=Object.fromEntries(new FormData(f)),err=f.querySelector('.ferr');err.textContent='';
  try{if(f.dataset.form==='login'){const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const d=await r.json();if(!r.ok)throw new Error(d.error);if(d.user.role!=='admin')throw new Error('This sign in is for admins. Customers can use the customer site.');localStorage.setItem('eventraToken',d.token);close();toast('Signed in');await reload();return}
  if(f.dataset.form==='event'){f.dataset.id?await api('/api/events/'+f.dataset.id,'PUT',data):await api('/api/events','POST',data);toast(f.dataset.id?'Event updated':'Event created')}
+ else if(f.dataset.form==='scan'){const r=await api('/api/attendance/scan/'+encodeURIComponent(data.token.trim()),'POST',{eventId:data.eventId});toast(r.registration.name+' marked present'+(r.eventName?' for '+r.eventName:''))}
  else{await api('/api/registrations','POST',data);toast('Booking added')}
  close();await reload()}catch(x){err.textContent=x.message}}));
 document.addEventListener('change',safe(async e=>{const d=e.target.dataset;

@@ -1,6 +1,6 @@
 const router = require('express').Router();
 const crypto = require('crypto');
-const { Event, User, Booking, Payment, Notification } = require('../models');
+const { Event, User, Booking, Payment, Notification, Registration } = require('../models');
 const { requireAuth, requireAdmin } = require('../auth');
 const { taken } = require('../seats');
 
@@ -14,19 +14,24 @@ const canCancel = (b, e) =>
   !['Cancelled', 'Completed'].includes(b.bookingStatus) && !!e.date && (new Date(e.date + 'T00:00') - Date.now()) / 864e5 >= 2;
 
 async function shape(list) {
-  const [evs, us] = await Promise.all([
-    Event.find({ _id: { $in: [...new Set(list.map((b) => b.eventId))] } }),
+  const eventIds = [...new Set(list.map((b) => b.eventId))];
+  const [evs, us, regs] = await Promise.all([
+    Event.find({ _id: { $in: eventIds } }),
     User.find({ _id: { $in: [...new Set(list.map((b) => b.userId))] } }),
+    Registration.find({ eventId: { $in: eventIds } }),
   ]);
   const em = Object.fromEntries(evs.map((e) => [e._id, e]));
   const um = Object.fromEntries(us.map((u) => [u._id, u]));
+  const rm = Object.fromEntries(regs.map((r) => [`${r.eventId}:${r.email}`, r]));
   return list.map((b) => {
     const e = em[b.eventId] || {}, u = um[b.userId] || {};
+    const reg = rm[`${b.eventId}:${(u.email || '').toLowerCase()}`];
     return {
       id: b._id, bookingId: b.bookingId, eventId: b.eventId, event: e.name || '(deleted event)', eventDate: e.date || '',
       venue: e.venue || '', location: e.location || '', customer: u.name || '', email: u.email || '', phone: u.phone || '',
       tickets: b.tickets, amount: b.totalAmount, bookingStatus: b.bookingStatus, paymentStatus: b.paymentStatus,
       date: b.createdAt, cancellable: canCancel(b, e),
+      qrToken: reg ? reg.qrToken : '', present: reg ? reg.present : false,
     };
   });
 }
@@ -57,9 +62,21 @@ router.post('/', requireAuth, async (req, res) => {
     bookingId: code('BK'), userId: req.user._id, eventId, tickets, totalAmount: amount,
     bookingStatus: free ? 'Confirmed' : 'Pending', paymentStatus: free ? 'Paid' : 'Pending',
   });
+  // Create registration for attendance tracking (reuse if already registered for this event)
+  const regEmail = (body.email || req.user.email || '').toLowerCase().trim();
+  let reg = await Registration.findOne({ eventId, email: regEmail });
+  if (!reg) {
+    reg = await Registration.create({
+      eventId,
+      name: body.name || req.user.name || 'Guest',
+      email: regEmail,
+      phone: body.phone || req.user.phone || '',
+    });
+  }
   await Payment.create({ paymentId: code('PAY'), bookingId: b._id, userId: req.user._id, amount, method: free ? 'Free' : 'UPI', status: free ? 'Paid' : 'Pending' });
   await note(req.user._id, free ? 'Booking confirmed' : 'Booking received', `${tickets} ticket(s) for ${e.name}. Booking ID ${b.bookingId}.${free ? '' : ' Complete the (demo) payment to confirm.'}`);
-  res.status(201).json((await shape([b]))[0]);
+  const bookingInfo = (await shape([b]))[0];
+  res.status(201).json(bookingInfo);
 });
 
 // GET /api/bookings - customers see their own, admin sees all (filters: eventId, status, from, to)

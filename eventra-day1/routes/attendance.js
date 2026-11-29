@@ -63,4 +63,22 @@ router.post('/event/:eventId/mark-all', async (req, res) => {
   res.json({ ok: true, updated: r.matchedCount, present: value });
 });
 
+// POST /api/attendance/scan/:token - mark attendance via QR token
+router.post('/scan/:token', async (req, res) => {
+  const token = String(req.params.token || '').trim();
+  const reg = await Registration.findOne({ qrToken: token });
+  if (!reg) return res.status(404).json({ error: 'Invalid QR token' });
+
+  const expectedEventId = req.body && req.body.eventId ? String(req.body.eventId) : '';
+  if (expectedEventId && reg.eventId !== expectedEventId) {
+    return res.status(409).json({ error: 'This QR pass belongs to a different event' });
+  }
+
+  reg.present = true;
+  await reg.save();
+  const event = await Event.findById(reg.eventId);
+  res.json({ message: 'Attendance recorded', registration: reg, eventName: event ? event.name : '' });
+});
+
 module.exports = router;
+

@@ -32,6 +32,7 @@ const registrationSchema = new mongoose.Schema({
   email:   { type: String, required: true, lowercase: true, trim: true },
   phone:   { type: String, default: '', trim: true },
   present: { type: Boolean, default: false },
+  qrToken: { type: String, default: uuid },
 }, opts);
 
 // One email can register only once per event
