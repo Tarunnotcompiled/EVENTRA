@@ -27,7 +27,20 @@ app.use('/api/payments', ...requireAdmin, require('./routes/payments'));
 app.use('/api/dashboard', ...requireAdmin, require('./routes/dashboard'));
 app.use('/api/users', ...requireAdmin, require('./routes/users'));
 
-app.use((req, res) => res.status(404).json({ error: 'Not found' }));
+app.get('/', (req, res) => {
+  console.log('Root hit, serving index.html');
+  res.type('html');
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+app.get(/^\/.*$/, (req, res) => {
+  console.log('SPA fallback hit for path:', req.path);
+  if (req.path.startsWith('/api/')) {
+    return res.status(404).json({ error: 'Not found' });
+  }
+  res.type('html');
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
 app.use((err, req, res, next) => {
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON' });
   if (err.name === 'ValidationError') return res.status(400).json({ error: 'Invalid data' });
@@ -36,7 +49,8 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Server error' });
 });
 
-// Start the server only after MongoDB is connected
+// Duplicate SPA fallback removed – the wildcard route is defined above.
+
 connectDB()
   .then(() => app.listen(PORT, () => console.log(`Eventra running at http://localhost:${PORT}`)))
   .catch((err) => {

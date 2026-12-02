@@ -47,7 +47,8 @@ const NAMES = ['Demo Customer', 'Aarav Sharma', 'Diya Verma', 'Kabir Singh', 'Me
   }
   for (const [name, description] of CATS) await put(Category, { name }, { description });
   for (const [name, category, city, venue, off, price, cap, start, end] of EVENTS) {
-    await put(Event, { name }, { date: day(off), venue, location: city + ', India', cap, category, price, startTime: start, endTime: end, status: 'Published', description: `${name} in ${city}. Book your tickets and enjoy a well organised event.` });
+    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    await put(Event, { name }, { date: day(off), venue, location: city + ', India', cap, category, price, startTime: start, endTime: end, status: 'Published', image: `/images/${slug}.jpg`, description: `${name} in ${city}. Book your tickets and enjoy a well organised event.`, breakfastIncluded: Math.random() < 0.5, foodIncluded: Math.random() < 0.5, details: `${name} offers a wonderful experience with excellent service.` });
   }
 
   const events = await Event.find({ name: { $in: EVENTS.map((e) => e[0]) } });

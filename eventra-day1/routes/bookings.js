@@ -57,10 +57,16 @@ router.post('/', requireAuth, async (req, res) => {
   const left = e.cap - (await taken(eventId));
   if (tickets > left) return res.status(409).json({ error: left > 0 ? `Only ${left} seat(s) left` : 'This event is sold out' });
 
-  const amount = tickets * (e.price || 0), free = amount === 0;
+  const breakfast = !!body.breakfast;
+  const food = !!body.food;
+  const extraCost = (breakfast ? e.breakfastCost : 0) + (food ? e.foodCost : 0);
+  const amount = tickets * (e.price + extraCost);
+  const free = amount === 0;
+  const paid = free || !!body.payNow;
+  const method = ['UPI', 'Card', 'NetBanking'].includes(body.method) ? body.method : 'UPI';
   const b = await Booking.create({
     bookingId: code('BK'), userId: req.user._id, eventId, tickets, totalAmount: amount,
-    bookingStatus: free ? 'Confirmed' : 'Pending', paymentStatus: free ? 'Paid' : 'Pending',
+    bookingStatus: paid ? 'Confirmed' : 'Pending', paymentStatus: paid ? 'Paid' : 'Pending',
   });
   // Create registration for attendance tracking (reuse if already registered for this event)
   const regEmail = (body.email || req.user.email || '').toLowerCase().trim();
@@ -73,8 +79,8 @@ router.post('/', requireAuth, async (req, res) => {
       phone: body.phone || req.user.phone || '',
     });
   }
-  await Payment.create({ paymentId: code('PAY'), bookingId: b._id, userId: req.user._id, amount, method: free ? 'Free' : 'UPI', status: free ? 'Paid' : 'Pending' });
-  await note(req.user._id, free ? 'Booking confirmed' : 'Booking received', `${tickets} ticket(s) for ${e.name}. Booking ID ${b.bookingId}.${free ? '' : ' Complete the (demo) payment to confirm.'}`);
+  await Payment.create({ paymentId: code('PAY'), bookingId: b._id, userId: req.user._id, amount, method: free ? 'Free' : method, status: paid ? 'Paid' : 'Pending' });
+  await note(req.user._id, paid ? 'Booking confirmed' : 'Booking received', `${tickets} ticket(s) for ${e.name}. Booking ID ${b.bookingId}.${paid ? '' : ' Complete the (demo) payment to confirm.'}`);
   const bookingInfo = (await shape([b]))[0];
   res.status(201).json(bookingInfo);
 });

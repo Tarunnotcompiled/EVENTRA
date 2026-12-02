@@ -16,7 +16,7 @@ const extra = (b) => ({
 router.get('/', async (req, res) => {
   const isAdmin = req.user && req.user.role === 'admin';
   const [events, counts, held] = await Promise.all([
-    Event.find(isAdmin ? {} : { status: 'Published' }).sort({ date: 1 }),
+    Event.find(isAdmin ? {} : { $or: [{ status: 'Published' }, { status: { $exists: false } }] }).sort({ date: 1 }),
     Registration.aggregate([{ $group: { _id: '$eventId', n: { $sum: 1 } } }]),
     Booking.aggregate([{ $match: { bookingStatus: { $in: ['Pending', 'Confirmed'] } } }, { $group: { _id: '$eventId', n: { $sum: '$tickets' } } }]),
   ]);
@@ -75,8 +75,8 @@ router.delete('/:id', async (req, res) => {
 
 // POST /api/events/seed - load sample data for demos
 router.post('/seed', async (req, res) => {
-  const a = await Event.create({ name: 'Tech Fest 2026', date: '2026-12-05', venue: 'Main Auditorium', cap: 6, category: 'Competition' });
-  const b = await Event.create({ name: 'Data Science Workshop', date: '2026-11-20', venue: 'Lab 3', cap: 40, category: 'Workshop' });
+  const a = await Event.create({ name: 'Tech Fest 2026', date: '2026-12-05', venue: 'Main Auditorium', cap: 6, category: 'Competition', image: '/images/tech-fest-2026.jpg' });
+  const b = await Event.create({ name: 'Data Science Workshop', date: '2026-11-20', venue: 'Lab 3', cap: 40, category: 'Workshop', image: '/images/data-science-workshop.jpg' });
   const names = ['Aarav Sharma', 'Diya Verma', 'Kabir Singh', 'Meera Nair', 'Rohan Gupta', 'Sana Khan', 'Ishaan Patel', 'Tara Joshi'];
   await Registration.insertMany(names.map((n, i) => ({
     eventId: i < 6 ? a._id : b._id,

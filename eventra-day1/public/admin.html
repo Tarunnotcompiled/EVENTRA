@@ -74,6 +74,10 @@ dialog h3{font-size:1.4rem;margin-bottom:16px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .cols{display:flex;align-items:flex-end;gap:10px;height:140px}.cols>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.cols i{width:100%;background:var(--bordo);border-radius:8px 8px 0 0;min-height:3px;transition:height .6s}.cols.g i{background:var(--green)}.cols small{color:var(--muted);font-size:.72rem;margin-top:4px}
 textarea{font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;width:100%;color:var(--ink)}textarea:focus{outline:2px solid var(--green)}td select{padding:6px 8px;font-size:.85rem}
+.qr-box{position:relative;border-radius:14px;overflow:hidden;background:#0f172a;aspect-ratio:4/3;display:none;align-items:center;justify-content:center}.qr-box.on{display:flex}
+.qr-box video{width:100%;height:100%;object-fit:cover;display:block}
+.qr-frame{position:absolute;width:62%;aspect-ratio:1;border:2px solid rgba(255,255,255,.85);border-radius:16px;box-shadow:0 0 0 9999px rgba(15,23,42,.38);pointer-events:none}
+.qr-row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.qr-stat{font-size:.82rem;color:var(--muted);flex:1;min-width:160px}
 </style>
 </head>
 <body>
@@ -85,7 +89,7 @@ textarea{font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-ra
 <script>
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const P={grid:'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',cal:'<path d="M3 5h18v16H3zM3 10h18M8 3v4M16 3v4"/>',tix:'<path d="M3 8a2 2 0 0 1 0 8v3h18v-3a2 2 0 0 1 0-8V5H3z"/>',users:'<circle cx="9" cy="8" r="4"/><path d="M1 21c0-4 3-7 8-7s8 3 8 7M17 4a4 4 0 0 1 0 8M23 21c0-3-2-5-5-6"/>',chart:'<path d="M3 21V3M3 21h18M8 17v-5M13 17V8M18 17v-9"/>',plus:'<path d="M12 5v14M5 12h14"/>',edit:'<path d="M12 20h9M16 4l4 4L8 20H4v-4z"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>',eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',pin:'<path d="M12 22s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',dl:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',check:'<path d="M5 12l5 5 9-10"/>',pct:'<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>'};
+const P={grid:'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',cal:'<path d="M3 5h18v16H3zM3 10h18M8 3v4M16 3v4"/>',tix:'<path d="M3 8a2 2 0 0 1 0 8v3h18v-3a2 2 0 0 1 0-8V5H3z"/>',users:'<circle cx="9" cy="8" r="4"/><path d="M1 21c0-4 3-7 8-7s8 3 8 7M17 4a4 4 0 0 1 0 8M23 21c0-3-2-5-5-6"/>',chart:'<path d="M3 21V3M3 21h18M8 17v-5M13 17V8M18 17v-9"/>',plus:'<path d="M12 5v14M5 12h14"/>',edit:'<path d="M12 20h9M16 4l4 4L8 20H4v-4z"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>',eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',pin:'<path d="M12 22s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',dl:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',check:'<path d="M5 12l5 5 9-10"/>',pct:'<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',cam:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>'};
 const ico=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
 const today=new Date().toLocaleDateString('en-CA');
 const fmt=d=>new Date(d+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
@@ -122,6 +126,88 @@ const open=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal()};
 const close=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target===dlg&&TOKEN())close()});
 dlg.addEventListener('cancel',e=>{if(!TOKEN())e.preventDefault()});
+
+let qrStream=null,qrRaf=0,qrBusy=false,jsQrLoad=null;
+function stopCam(){
+ if(qrRaf){cancelAnimationFrame(qrRaf);qrRaf=0}
+ if(qrStream){qrStream.getTracks().forEach(t=>t.stop());qrStream=null}
+ qrBusy=false;
+ const box=$('#qrBox'),vid=$('#qrVid'),btn=$('#qrToggle');
+ if(vid)vid.srcObject=null;
+ if(box)box.classList.remove('on');
+ if(btn)btn.innerHTML=ico('cam')+'Start camera';
+}
+dlg.addEventListener('close',stopCam);
+function loadJsQR(){
+ if(window.jsQR)return Promise.resolve(window.jsQR);
+ if(!jsQrLoad)jsQrLoad=new Promise((res,rej)=>{
+  const s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
+  s.onload=()=>window.jsQR?res(window.jsQR):rej(new Error('QR decoder unavailable'));
+  s.onerror=()=>rej(new Error('Could not load QR decoder'));
+  document.head.appendChild(s);
+ });
+ return jsQrLoad;
+}
+async function getQrDetector(){
+ if('BarcodeDetector' in window){
+  try{
+   const fmts=BarcodeDetector.getSupportedFormats?await BarcodeDetector.getSupportedFormats():['qr_code'];
+   if(fmts.includes('qr_code')){
+    const det=new BarcodeDetector({formats:['qr_code']});
+    return async v=>{const r=await det.detect(v);return r[0]?.rawValue||''};
+   }
+  }catch{}
+ }
+ const decode=await loadJsQR();
+ const c=document.createElement('canvas'),ctx=c.getContext('2d',{willReadFrequently:true});
+ return async v=>{
+  if(!v.videoWidth||!v.videoHeight)return '';
+  c.width=v.videoWidth;c.height=v.videoHeight;
+  ctx.drawImage(v,0,0,c.width,c.height);
+  const img=ctx.getImageData(0,0,c.width,c.height);
+  return decode(img.data,img.width,img.height,{inversionAttempts:'dontInvert'})?.data||'';
+ };
+}
+async function startCam(){
+ const box=$('#qrBox'),vid=$('#qrVid'),btn=$('#qrToggle'),stat=$('#qrStat');
+ if(!box||!vid||!btn||!stat)return;
+ if(qrStream){stopCam();stat.textContent='Camera stopped. You can also paste a token below.';return}
+ if(!navigator.mediaDevices?.getUserMedia){stat.textContent='Camera access is not supported in this browser or context. Paste the QR token below.';return}
+ btn.disabled=true;stat.textContent='Requesting camera permission...';
+ try{
+  const det=await getQrDetector();
+  try{qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})}
+  catch(e){if(e.name==='OverconstrainedError'||e.name==='NotFoundError')qrStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});else throw e}
+  vid.srcObject=qrStream;await vid.play();
+  box.classList.add('on');btn.innerHTML=ico('cam')+'Stop camera';btn.disabled=false;
+  stat.textContent='Point the camera at an Eventra QR pass.';
+  let last=0;
+  const tick=async ts=>{
+   if(!qrStream)return;
+   if(!qrBusy&&ts-last>180&&vid.readyState>=2){
+    last=ts;
+    try{
+     const code=(await det(vid)).trim();
+     if(code){
+      const f=dlg.querySelector('form[data-form="scan"]'),inp=f?.querySelector('input[name="token"]');
+      if(f&&inp){qrBusy=true;inp.value=code;stat.textContent='QR detected! Marking attendance...';f.requestSubmit();setTimeout(()=>{if(qrStream)stat.textContent='Point the camera at an Eventra QR pass.';qrBusy=false},1600)}
+     }
+    }catch{}
+   }
+   if(qrStream)qrRaf=requestAnimationFrame(tick);
+  };
+  qrRaf=requestAnimationFrame(tick);
+ }catch(e){
+  stopCam();btn.disabled=false;
+  stat.textContent=e.name==='NotAllowedError'?'Camera permission denied. Allow camera access in your browser or paste the token below.':(e.message||'Could not start camera. Paste the token below.');
+ }
+}
+function openQRScan(){
+ open(`<h3>Scan QR Pass</h3><form class="f" data-form="scan" novalidate><label class="w">Event<select name="eventId">${evOpts(true).map(([v,l])=>`<option value="${esc(v)}"${v===S.f.bkEv?' selected':''}>${esc(l)}</option>`).join('')}</select></label><div class="w qr-box" id="qrBox"><video id="qrVid" playsinline muted></video><div class="qr-frame"></div></div><div class="w qr-row"><button type="button" class="btn s sm" id="qrToggle">${ico('cam')}Start camera</button><span class="qr-stat" id="qrStat">Starting camera...</span></div><label class="w">QR Token<input name="token" required placeholder="Paste or scan QR code token" data-msg="Enter the QR token."><small class="fe"></small></label><div class="w ferr"></div><div class="w dact"><button type="button" class="btn s" data-a="close">Cancel</button><button class="btn g">Mark present</button></div></form>`);
+ $('#qrToggle').onclick=startCam;
+ startCam();
+}
 function confirmDlg(msg,fn){open(`<h3>Are you sure?</h3><p>${msg}</p><div class="dact"><button class="btn s" data-a="close">Keep it</button><button class="btn" id="yes">Yes, continue</button></div>`);$('#yes').onclick=safe(async()=>{await fn();close()})}
 function eventForm(e={}){const cats=[...new Set(S.events.map(x=>x.category).filter(Boolean))];
 open(`<h3>${e.id?'Edit event':'Create event'}</h3><form class="f" data-form="event" data-id="${esc(e.id||'')}" novalidate>
@@ -156,7 +242,7 @@ dashboard:{t:'Welcome back',s:"Here's what's happening across your events.",head
  const pres=S.regs.filter(r=>r.present).length;
  const stat=(n,l,i,bg,c)=>`<div class="card stat">${icoBox(i,bg,c)}<div><b>${n}</b><span>${l}</span></div></div>`;
  const perf=S.events.map(e=>`<div class="perf"><p><b>${esc(e.name)}</b><span>${e.registered}/${e.cap}</span></p><div class="bar"><i style="width:${pct(e.registered,e.cap)}%"></i></div><div class="bar b"><i style="width:${pct(presentOf(e.id),e.registered)}%"></i></div></div>`).join('');
- return `<div class="card welcome"><div><h2>Your events at a glance</h2><p>${up.length} upcoming, ${S.regs.length} bookings so far.</p></div><div class="tools" style="margin:0"><button class="btn s" data-a="new-event">${ico('plus')}Create event</button><button class="btn s" data-a="new-booking">${ico('tix')}New booking</button><button class="btn s" data-go="bookings">${ico('check')}Mark attendance</button><a class="btn s" href="#" data-dl="/api/reports/export/events.csv">${ico('dl')}Export report</a></div></div>
+ return `<div class="card welcome"><div><h2>Your events at a glance</h2><p>${up.length} upcoming, ${S.regs.length} bookings so far.</p></div><div class="tools" style="margin:0"><button class="btn s" data-a="new-event">${ico('plus')}Create event</button><button class="btn s" data-a="new-booking">${ico('tix')}New booking</button><button class="btn s" data-a="scan-qr">${ico('cam')}Scan QR</button><button class="btn s" data-go="bookings">${ico('check')}Mark attendance</button><a class="btn s" href="#" data-dl="/api/reports/export/events.csv">${ico('dl')}Export report</a></div></div>
  <div class="stats">${stat(S.events.length,'Total events','cal','#EEF2FF','#4F46E5')}${stat(up.length,'Upcoming events','pin','#F3E8FF','#6D28D9')}${stat(S.regs.length,'Total bookings','tix','#EEF2FF','#4F46E5')}${stat(pct(pres,S.regs.length)+'%','Attendance rate','pct','#DCFCE7','#166534')}</div>
  ${extra()}<div class="two"><div class="card"><h3>Upcoming schedule</h3>${up.slice(0,5).map(e=>{const d=new Date(e.date+'T00:00');return `<div class="sched"><div class="date">${d.getDate()}<small>${d.toLocaleString('en',{month:'short'})}</small></div><div style="flex:1;min-width:0"><b>${esc(e.name)}</b><span class="sub">${esc(e.venue)}</span></div><span class="pill ${cap(e)?'bd':'gr'}">${cap(e)?'Sold out':(e.cap-e.registered)+' left'}</span></div>`}).join('')||empty('cal','Nothing scheduled','Create an event to see it here.')}</div>
  <div class="card"><h3>Event performance</h3><div class="legend"><u style="background:var(--green)"></u>Seats filled<u style="background:var(--bordo)"></u>Attended</div>${perf||empty('chart','No data yet','Performance appears once events have bookings.')}</div></div>`}},
@@ -168,10 +254,10 @@ events:{t:'Events',s:'Create, edit and track every event.',head:()=>{const f=S.f
  if(!l.length)return empty('cal',S.events.length?'No events match':'No events yet',S.events.length?'Try clearing your search or filters.':'Create your first event to get started.');
  const bg=['linear-gradient(135deg,#4F46E5,#7C3AED)','linear-gradient(135deg,#3730A3,#6366F1)','linear-gradient(135deg,#6D28D9,#A78BFA)','linear-gradient(135deg,#4338CA,#818CF8)'];
  return `<div class="grid">${l.map(e=>{const[s,c]=status(e),h=[...(e.category||e.name)].reduce((a,x)=>a+x.charCodeAt(0),0);
- return `<article class="card ev"><div class="cover" style="background:${bg[h%4]}">${esc((e.category||e.name).slice(0,2))}<span class="pill ${c}">${s}</span></div><div class="evb"><h3>${esc(e.name)}</h3><div class="meta">${ico('cal')}${fmt(e.date)}</div><div class="meta">${ico('pin')}${esc(e.venue)}</div>${e.category?`<span class="pill cr" style="margin:6px 0">${esc(e.category)}</span>`:''}<div class="bar" style="margin-top:10px"><i style="width:${pct(e.registered,e.cap)}%"></i></div><div class="meta">${e.registered} of ${e.cap} booked, ${Math.max(e.cap-e.registered,0)} left</div><div class="act"><button class="btn sm s" data-a="edit-event" data-id="${esc(e.id)}">${ico('edit')}Edit</button><button class="btn sm" data-a="del-event" data-id="${esc(e.id)}">${ico('trash')}Delete</button></div></div></article>`}).join('')}</div>`}},
+ return `<article class="card ev"><div class="cover" style="background:${e.image?`url('${esc(e.image)}') center/cover`:bg[h%4]}">${e.image?'':esc((e.category||e.name).slice(0,2))}<span class="pill ${c}">${s}</span></div><div class="evb"><h3>${esc(e.name)}</h3><div class="meta">${ico('cal')}${fmt(e.date)}</div><div class="meta">${ico('pin')}${esc(e.venue)}</div>${e.category?`<span class="pill cr" style="margin:6px 0">${esc(e.category)}</span>`:''}<div class="bar" style="margin-top:10px"><i style="width:${pct(e.registered,e.cap)}%"></i></div><div class="meta">${e.registered} of ${e.cap} booked, ${Math.max(e.cap-e.registered,0)} left</div><div class="act"><button class="btn sm s" data-a="edit-event" data-id="${esc(e.id)}">${ico('edit')}Edit</button><button class="btn sm" data-a="del-event" data-id="${esc(e.id)}">${ico('trash')}Delete</button></div></div></article>`}).join('')}</div>`}},
 bookings:{t:'Bookings',s:'Every registration, with attendance in one place.',head:()=>{const f=S.f;
  return `<div class="tools"><input class="srch" id="bkQ" placeholder="Search by name, email or booking ID" value="${esc(f.bkQ)}" aria-label="Search bookings">${sel('bkEv',evOpts(true),f.bkEv)}${sel('bkSt',[['','Any status'],['present','Present'],['absent','Absent']],f.bkSt)}<button class="btn" data-a="new-booking">${ico('plus')}New booking</button></div>
- <div class="tools"><button class="btn g sm" data-a="scan-qr">Scan QR</button><button class="btn s sm" data-a="markall" data-v="1" ${f.bkEv?'':'disabled'}>Mark all present</button><button class="btn s sm" data-a="markall" data-v="0" ${f.bkEv?'':'disabled'}>Mark all absent</button><span class="sub">${f.bkEv?'Applies to the selected event.':'Choose an event to mark everyone at once.'}</span><span class="sp"></span><a class="btn g sm" href="#" data-dl="/api/reports/export/registrations.csv${f.bkEv?'?eventId='+encodeURIComponent(f.bkEv):''}">${ico('dl')}Export CSV</a></div>`},body(){
+ <div class="tools"><button class="btn g sm" data-a="scan-qr">${ico('cam')}Scan QR</button><button class="btn s sm" data-a="markall" data-v="1" ${f.bkEv?'':'disabled'}>Mark all present</button><button class="btn s sm" data-a="markall" data-v="0" ${f.bkEv?'':'disabled'}>Mark all absent</button><span class="sub">${f.bkEv?'Applies to the selected event.':'Choose an event to mark everyone at once.'}</span><span class="sp"></span><a class="btn g sm" href="#" data-dl="/api/reports/export/registrations.csv${f.bkEv?'?eventId='+encodeURIComponent(f.bkEv):''}">${ico('dl')}Export CSV</a></div>`},body(){
  const f=S.f,q=f.bkQ.toLowerCase(),em=evMap();
  const l=S.regs.filter(r=>(!f.bkEv||r.eventId===f.bkEv)&&(!f.bkSt||(f.bkSt==='present')===r.present)&&(!q||(r.name+r.email+r.id.slice(0,8)).toLowerCase().includes(q)));
  if(!l.length)return `<div class="card">${empty('tix',S.regs.length?'No bookings match':'No bookings yet',S.regs.length?'Try a different search or filter.':'Add a booking to see it here.')}</div>`;
@@ -223,7 +309,7 @@ document.addEventListener('click',safe(async e=>{
  else if(a==='toggle'){await api('/api/attendance/'+id,'PATCH',{});if(dlg.open)close();toast('Attendance updated');await reload()}
  else if(a==='cancel')confirmDlg('This booking will be cancelled and the seat freed up.',async()=>{await api('/api/registrations/'+id,'DELETE');toast('Booking cancelled');await reload()});
  else if(a==='markall'){await api(`/api/attendance/event/${S.f.bkEv}/mark-all`,'POST',{present:b.dataset.v==='1'});toast('Attendance updated');await reload()}
- else if(a==='scan-qr'){open(`<h3>Scan QR Pass</h3><form class="f" data-form="scan" novalidate><label class="w">Event<select name="eventId">${evOpts(true).map(([v,l])=>`<option value="${esc(v)}"${v===S.f.bkEv?' selected':''}>${esc(l)}</option>`).join('')}</select></label><label class="w">QR Token<input name="token" required placeholder="Paste or scan QR code token" data-msg="Enter the QR token."><small class="fe"></small></label><div class="w ferr"></div><div class="w dact"><button type="button" class="btn s" data-a="close">Cancel</button><button class="btn g">Mark present</button></div></form>`)}
+ else if(a==='scan-qr')openQRScan();
 }));
 document.addEventListener('input',e=>{const k=e.target.id;if(['evQ','bkQ','cuQ','odQ'].includes(k)){S.f[k]=e.target.value;drawBody()}});
 document.addEventListener('change',e=>{const k=e.target.id;if(['evCat','evSt','evSort','bkEv','bkSt','odSt'].includes(k)){S.f[k]=e.target.value;['bkEv'].includes(k)?render():drawBody()}});

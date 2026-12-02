@@ -15,6 +15,8 @@ const eventSchema = new mongoose.Schema({
   venue:    { type: String, required: true, trim: true },
   cap:      { type: Number, required: true, min: 1 },
   category: { type: String, default: '', trim: true },
+  breakfastCost: { type: Number, default: 0, min: 0 },
+  foodCost: { type: Number, default: 0, min: 0 },
   // added for the customer website (all optional, so old events still work)
   description: { type: String, default: '', trim: true },
   location:    { type: String, default: '', trim: true },
@@ -23,6 +25,9 @@ const eventSchema = new mongoose.Schema({
   endTime:     { type: String, default: '' },
   price:       { type: Number, default: 0, min: 0 },
   status:      { type: String, enum: ['Published', 'Draft', 'Cancelled'], default: 'Published' },
+  breakfastIncluded: { type: Boolean, default: false },
+  foodIncluded: { type: Boolean, default: false },
+  details: { type: String, default: '' },
 }, opts);
 
 const registrationSchema = new mongoose.Schema({
@@ -50,6 +55,8 @@ const userSchema = new mongoose.Schema({
 }, opts);
 
 const bookingSchema = new mongoose.Schema({
+  breakfastSelected: { type: Boolean, default: false },
+  foodSelected: { type: Boolean, default: false },
   _id:           { type: String, default: uuid },
   bookingId:     { type: String, required: true, unique: true },
   userId:        { type: String, required: true, ref: 'User', index: true },
