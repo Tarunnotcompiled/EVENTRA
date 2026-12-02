@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Eventra - Book unforgettable events</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/common.css">
+<link rel="stylesheet" href="/common.css"><script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head>
 <body>
 <header>
@@ -56,15 +56,25 @@ async function route(){const [path,...r]=(location.hash.slice(2)||'').split('/')
 
 function qrBox(token){return token?`<div style="margin-top:14px;text-align:center"><img alt="Event QR Pass" width="160" height="160" style="border:1px solid var(--line);border-radius:12px;padding:6px;background:#fff" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(token)}"><p class="m" style="margin-top:6px">Show this QR at entry:<br><span class="id">${esc(token)}</span></p></div>`:''}
 
-let pendingBook=null;
-function payBookDlg(p){pendingBook=p;open(`<h3>Pay for ${esc(p.name)}</h3><p class="m">Demo payment. No real money is collected.</p><form class="f" id="paybk"><label>Method<select name="method"><option>UPI</option><option>Card</option><option>NetBanking</option></select></label><p><b>Amount: ${inr(p.amount)}</b></p><div class="dact"><button type="button" class="btn s" id="cancelPay">Cancel</button><button class="btn">Pay now</button></div></form>`);$('#cancelPay').onclick=()=>{pendingBook=null;dlg.close()};}
-function payDlg(id,amt,code){open(`<h3>Pay for ${esc(code)}</h3><p class="m">Demo payment. No real money is collected.</p><form class="f" id="payf" data-id="${esc(id)}"><label>Method<select name="method"><option>UPI</option><option>Card</option><option>NetBanking</option></select></label><p><b>Amount: ${inr(amt)}</b></p><div class="dact"><button type="button" class="btn s" id="cancelPay">Cancel</button><button class="btn">Pay now</button></div></form>`);$('#cancelPay').onclick=()=>dlg.close();}
+function openRzp(ord,desc,onPaid){
+  if(!window.Razorpay)return toast('Razorpay checkout failed to load',false);
+  const rzp=new window.Razorpay({
+    key:ord.key,amount:ord.amount,currency:ord.currency||'INR',
+    name:'Eventra',description:desc,order_id:ord.orderId,
+    prefill:{name:ord.user?.name||'',email:ord.user?.email||'',contact:ord.user?.phone||''},
+    theme:{color:'#4F46E5'},
+    handler:safe(onPaid),
+    modal:{ondismiss:()=>toast('Payment cancelled',false)}
+  });
+  rzp.on('payment.failed',r=>toast((r.error&&r.error.description)||'Payment failed',false));
+  rzp.open();
+}
 
 function doneDlg(b){open(`<h3>${b.paymentStatus==='Paid'?'Booking confirmed':'Booking received'}</h3><dl class="kv"><dt>Booking ID</dt><dd class="id">${esc(b.bookingId)}</dd><dt>Event</dt><dd>${esc(b.event)}</dd><dt>Date</dt><dd>${fmt(b.eventDate)}</dd><dt>Tickets</dt><dd>${b.tickets}</dd><dt>Total</dt><dd>${inr(b.amount)}</dd><dt>Status</dt><dd>${esc(b.bookingStatus)}</dd></dl>${b.bookingStatus!=='Cancelled'?qrBox(b.qrToken):''}<div class="dact"><button class="btn" id="ok">View my bookings</button></div>`);$('#ok').onclick=()=>{dlg.close();location.hash='#/bookings'};}
 
-document.addEventListener('submit',safe(async e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f)),err=f.querySelector('.err');if(err)err.textContent='';try{if(f.id==='login'||f.id==='register'){const r=await api('/api/auth/'+f.id,'POST',d);localStorage.setItem(KEY,r.token);ME=r.user;nav();toast(f.id==='login'?'Welcome back':'Account created');if(r.user.role==='admin')location.href='/admin';else location.hash='#/events'}else if(f.id==='bk'){if(need())return;const ev=EV.find(x=>x.id===f.dataset.id);const tickets=+$('#tk').value,breakfast=$('#breakfast')?$('#breakfast').checked:false,food=$('#food')?$('#food').checked:false;const amount=ev?tickets*(ev.price+(breakfast?ev.breakfastCost||0:0)+(food?ev.foodCost||0:0)):0;if(amount>0){payBookDlg({eventId:f.dataset.id,tickets,breakfast,food,amount,name:ev.name});return}const b=await api('/api/bookings','POST',{eventId:f.dataset.id,tickets,breakfast,food,payNow:true});doneDlg(b);await loadEvents()}else if(f.id==='paybk'){if(!pendingBook)return;const b=await api('/api/bookings','POST',{...pendingBook,method:d.method,payNow:true});pendingBook=null;doneDlg(b);await loadEvents()}else if(f.id==='payf'){const b=await api(`/api/bookings/${f.dataset.id}/pay`,'POST',d);doneDlg(b);route()}else if(f.id==='profile'){ME=await api('/api/auth/me','PUT',d);toast('Profile saved');route()}}catch(x){if(err)err.textContent=x.message;else throw x}}));
+document.addEventListener('submit',safe(async e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f)),err=f.querySelector('.err');if(err)err.textContent='';try{if(f.id==='login'||f.id==='register'){const r=await api('/api/auth/'+f.id,'POST',d);localStorage.setItem(KEY,r.token);ME=r.user;nav();toast(f.id==='login'?'Welcome back':'Account created');if(r.user.role==='admin')location.href='/admin';else location.hash='#/events'}else if(f.id==='bk'){if(need())return;const payload={eventId:f.dataset.id,tickets:+$('#tk').value,breakfast:$('#breakfast')?$('#breakfast').checked:false,food:$('#food')?$('#food').checked:false};const ord=await api('/api/bookings/order','POST',payload);if(ord.free){const b=await api('/api/bookings','POST',payload);doneDlg(b);await loadEvents();return}openRzp(ord,ord.eventName||'Event tickets',async res=>{const b=await api('/api/bookings','POST',{...payload,...res});doneDlg(b);await loadEvents()})}else if(f.id==='profile'){ME=await api('/api/auth/me','PUT',d);toast('Profile saved');route()}}catch(x){if(err)err.textContent=x.message;else throw x}}));
 
-document.addEventListener('click',safe(async e=>{const p=e.target.closest('[data-pay]'),c=e.target.closest('[data-cancel]'),q=e.target.closest('[data-qr]');if(p)payDlg(p.dataset.pay,p.dataset.amt,p.dataset.code);if(q){open(`<h3>${esc(q.dataset.ev||'Event pass')}</h3>${qrBox(q.dataset.qr)}<div class="dact"><button class="btn" id="qok">Close</button></div>`);$('#qok').onclick=()=>dlg.close()}if(c&&confirm('Cancel this booking?')){await api(`/api/bookings/${c.dataset.cancel}/cancel`,'POST');toast('Booking cancelled');route()}}));
+document.addEventListener('click',safe(async e=>{const p=e.target.closest('[data-pay]'),c=e.target.closest('[data-cancel]'),q=e.target.closest('[data-qr]');if(p){const ord=await api(`/api/bookings/${p.dataset.pay}/order`,'POST');openRzp(ord,'Booking '+(p.dataset.code||''),async res=>{const b=await api(`/api/bookings/${p.dataset.pay}/pay`,'POST',res);doneDlg(b);route()})}if(q){open(`<h3>${esc(q.dataset.ev||'Event pass')}</h3>${qrBox(q.dataset.qr)}<div class="dact"><button class="btn" id="qok">Close</button></div>`);$('#qok').onclick=()=>dlg.close()}if(c&&confirm('Cancel this booking?')){await api(`/api/bookings/${c.dataset.cancel}/cancel`,'POST');toast('Booking cancelled');route()}}));
 
 window.addEventListener('hashchange',route);
 (async()=>{if(tk()){try{ME=await api('/api/auth/me')}catch{}}nav();route()})();

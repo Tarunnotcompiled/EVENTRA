@@ -74,7 +74,7 @@ const paymentSchema = new mongoose.Schema({
   bookingId: { type: String, required: true, ref: 'Booking', index: true },
   userId:    { type: String, required: true, ref: 'User' },
   amount:    { type: Number, required: true, min: 0 },
-  method:    { type: String, enum: ['UPI', 'Card', 'NetBanking', 'Free'], default: 'UPI' },
+  method:    { type: String, enum: ['UPI', 'Card', 'NetBanking', 'Free', 'Razorpay'], default: 'UPI' },
   status:    { type: String, enum: ['Pending', 'Paid', 'Failed', 'Refunded'], default: 'Pending' },
   createdAt: { type: Date, default: Date.now },
 }, opts);
