@@ -1,6 +1,6 @@
-require('dotenv').config();
-const express = require('express');
 const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
+const express = require('express');
 const connectDB = require('./db');
 const { Category } = require('./models');
 const { optionalAuth, requireAuth, requireAdmin, adminUnlessGet } = require('./auth');
@@ -11,6 +11,16 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
+
+app.use('/api', async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    console.error('Could not connect to MongoDB:', err.message);
+    res.status(503).json({ error: 'Database unavailable. Check MONGODB_URI and network access.' });
+  }
+});
 
 // public / customer routes
 app.use('/api/auth', require('./routes/auth'));
@@ -51,9 +61,13 @@ app.use((err, req, res, next) => {
 
 // Duplicate SPA fallback removed – the wildcard route is defined above.
 
-connectDB()
-  .then(() => app.listen(PORT, () => console.log(`Eventra running at http://localhost:${PORT}`)))
-  .catch((err) => {
-    console.error('Could not connect to MongoDB:', err.message);
-    process.exit(1);
-  });
+if (require.main === module && !process.env.VERCEL) {
+  connectDB()
+    .then(() => app.listen(PORT, () => console.log(`Eventra running at http://localhost:${PORT}`)))
+    .catch((err) => {
+      console.error('Could not connect to MongoDB:', err.message);
+      process.exit(1);
+    });
+}
+
+module.exports = app;
